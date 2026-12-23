@@ -39,6 +39,7 @@ $$('.fs').forEach(f=>$$('.it',f).forEach(it=>{const b=$('button',it);b.onclick=(
 /* story cards, process steps */
 see($$('.stw .c'),(e,on)=>e.classList.toggle('on',on),.5,false);
 see($$('.pr li'),e=>e.classList.add('on'),.6);
+see($$('.fw li'),e=>e.classList.add('on'),.35);
 
 /* quote lights up word by word */
 const q=$('.qt .q');
