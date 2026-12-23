@@ -47,7 +47,7 @@ main{display:flex;flex-direction:column;align-items:center;gap:34px}
 .bur{display:none;width:34px;height:36px;border-radius:8px;background:rgba(255,255,255,.05);flex-direction:column;gap:3px;align-items:center;justify-content:center}.bur s{width:13px;height:2px;border-radius:9px;background:#fff}
 .mm{display:none}
 /* hero */
-.hero{position:relative;width:100%;height:88vh;height:min(88svh,800px);min-height:580px;background:#1d1613;color:#fff;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:90px 30px 40px}
+.hero{position:relative;width:100%;height:100vh;height:100dvh;min-height:580px;background:#1d1613;color:#fff;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;padding:90px 30px 40px}
 .sl{position:absolute;inset:0;overflow:hidden;isolation:isolate}.sl picture{position:absolute;inset:0;opacity:0;z-index:0}.sl img{width:100%;height:100%;object-fit:cover}
 /* one photo at a time: the next one fades in on top, the last one waits underneath until it is covered */
 .sl picture.on{opacity:1;z-index:2;transition:opacity 1.3s ease-in-out}.sl picture.off{opacity:1;z-index:1}
@@ -160,7 +160,7 @@ footer .c{gap:35px}.fc{gap:35px}.nb2{grid-template-columns:1fr 1.3fr}.ct{grid-te
 .pill{width:100%;justify-content:space-between;padding:7px;height:50px}.pill nav{display:none}.bur{display:flex}
 .mm{display:block;position:fixed;z-index:39;left:30px;right:30px;top:78px;max-height:calc(100svh - 98px);overflow-y:auto;padding:5px;border-radius:18px;background:rgba(48,42,39,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;visibility:hidden;opacity:0;transform:translateY(-50px);transition:transform .7s var(--sp),opacity .45s,visibility 0s .7s}
 .mm.op{visibility:visible;opacity:1;transform:none;transition:transform .7s var(--sp),opacity .45s}.mm nav{padding:22px 25px;display:flex;flex-direction:column;gap:12px}.mm nav a{font:400 28px/1.2 Prata,serif;letter-spacing:-.02em}.mm nav a[aria-current]{color:#e3c4b1}.mm .k{background:rgba(255,255,255,.08);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}.mm .lk{color:#fff}.mm .k p{color:rgba(255,255,255,.6);font-size:14px}
-.hero{padding-bottom:60px;height:auto;min-height:min(88svh,740px)}.hero .tx p{font-size:15px}.hero .in{gap:20px}.chip{font-size:15px}.mv{font-size:15px;padding:10px 13px}
+.hero{padding-bottom:60px;height:auto;min-height:100vh;min-height:100dvh}.hero .tx p{font-size:15px}.hero .in{gap:20px}.chip{font-size:15px}.mv{font-size:15px;padding:10px 13px}
 .pin .rw{height:46vh;height:46svh}.pin .rw:nth-child(n){padding:0 20px;justify-content:center}
 .hd .r{display:flex;flex-direction:column;align-items:flex-start;gap:15px}.hd .r>.s{width:100%}.hd .r>h1,.hd .r>h2{flex:none;max-width:none}
 .g3,.g4,.g2,.g32,.wy,.iw,.v4,.nb2,.ct,.ct .v4,.gl .tw{grid-template-columns:1fr}.g32>*,.g32>:nth-child(n){grid-column:auto}
@@ -208,7 +208,6 @@ footer .c{flex-direction:column}.fc{display:grid;grid-template-columns:1fr 1fr;g
 .vs .im img{object-position:50% 40%}@media(min-width:1200px){.vs .im{height:430px}}
 @media(min-width:1200px){.gl .im{height:490px}.gl .tw .im{height:380px}.g2 .bl .im{height:250px}}
 @media(min-width:810px){.stw .c>.im{flex:none;width:210px;height:132px}}
-@media(min-width:810px) and (max-width:1199px){.hero{height:min(86svh,960px)}}
 main [id]{scroll-margin-top:60px}
 
 /* cards float up under the pointer; the strip below keeps the pointer on the card while it lifts */
