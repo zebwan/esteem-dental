@@ -41,6 +41,19 @@ see($$('.stw .c'),(e,on)=>e.classList.toggle('on',on),.5,false);
 see($$('.pr li'),e=>e.classList.add('on'),.6);
 see($$('.fw li'),e=>e.classList.add('on'),.35);
 
+/* phone: dots under every row that swipes, and one small nudge so people see it moves */
+{const phone=matchMedia('(max-width:809px)');let told=false;
+const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>';
+/* rows with long cards fold everything after the first paragraph; one tap opens the whole row */
+$$('.tr').forEach(r=>{const cs=[...r.children].map(o=>$('.c',o)).filter(Boolean);if(cs.length<2||Math.max(...cs.map(c=>c.textContent.length))<330)return;const bs=[];
+  cs.forEach(c=>{const ps=[...c.children].filter(x=>x.tagName==='P');if(ps.length<2)return;const m=d.createElement('div'),n=d.createElement('div'),b=d.createElement('button');m.className='more';m.append(n);ps[1].before(m);n.append(...ps.slice(1));b.className='moreb';b.type='button';b.setAttribute('aria-expanded','false');b.innerHTML='<span>Read more</span>'+plus;m.after(b);bs.push(b);
+    b.onclick=()=>{const o=r.classList.toggle('open');bs.forEach(x=>{x.setAttribute('aria-expanded',o);x.firstChild.textContent=o?'Show less':'Read more'})}})});
+$$('.g2,.g3,.g4,.g32,.tr,.stw,.gl,.fw ol,.pr ol.c,.wy').forEach(r=>{let it=r.classList.contains('gl')?$$('.im',r):[...r.children].filter(x=>!x.hidden);if(r.classList.contains('wy')){if(it.length<5)return;it=it.filter((x,i)=>i%2===0)}if(it.length<2)return;
+  const o=d.createElement('div');o.className='dots';o.setAttribute('aria-hidden','true');o.innerHTML='<i></i>'.repeat(it.length);r.after(o);const ds=[...o.children];let q=0;
+  const f=()=>{q=0;const mx=r.scrollWidth-r.clientWidth,x0=it[0].offsetLeft;let k=0;if(mx>2){if(r.scrollLeft>=mx-4)k=it.length-1;else it.forEach((x,i)=>{if(Math.abs(x.offsetLeft-x0-r.scrollLeft)<Math.abs(it[k].offsetLeft-x0-r.scrollLeft))k=i})}ds.forEach((x,i)=>x.classList.toggle('on',i===k))};
+  r.addEventListener('scroll',()=>{q=q||requestAnimationFrame(f)},{passive:true});addEventListener('resize',f);f();
+  if(!calm)see([r],()=>{if(told||!phone.matches||r.scrollLeft>2)return;told=true;it.slice(0,3).forEach(x=>x.animate([{transform:'none'},{transform:'translateX(-34px)',offset:.45},{transform:'none'}],{duration:1100,delay:500,easing:'cubic-bezier(.4,0,.2,1)'}))},.5)})}
+
 /* quote lights up word by word */
 const q=$('.qt .q');
 if(q){q.innerHTML=q.textContent.trim().split(/\s+/).map(w=>`<span>${w}</span>`).join(' ');const s=$$('span',q);const f=()=>{const p=calm?1:Math.max(0,Math.min(1,(innerHeight*.86-q.getBoundingClientRect().top)/500));s.forEach((x,i)=>x.style.opacity=.2+.8*Math.max(0,Math.min(1,p*s.length-i)))};addEventListener('scroll',f,{passive:true});addEventListener('resize',f);f()}

@@ -217,3 +217,50 @@ main [id]{scroll-margin-top:60px}
 @media(hover:hover){:is(.sv,.bl,.rc,.rf,.tm,.cn,.tr .o):hover{translate:0 -10px;box-shadow:0 26px 48px -18px rgba(74,51,41,.34),0 6px 14px -6px rgba(74,51,41,.12);z-index:3}
 :is(.sv,.bl,.rc,.rf,.tm,.cn,.tr .o):hover:after{content:"";position:absolute;left:0;right:0;top:100%;height:12px}:is(.sv,.bl,.tm,.rf,.tr .o):hover .im img{scale:1.035}}
 a:is(.sv,.bl):focus-visible{translate:0 -10px}@media(hover:none){:is(.sv,.bl,.rc,.rf,.tm,.tr .o):active{translate:0 -5px;box-shadow:0 18px 34px -16px rgba(74,51,41,.32)}}
+
+/* ---------- phone: shorter pages. Picture cards and steps swipe sideways with dots, small cards sit tighter ---------- */
+.dots,.moreb{display:none}.more,.more>div{display:contents}
+@media(max-width:809px){
+main{gap:10px}.sec,.sec.g70{padding:22px 20px 26px;gap:22px}.sec.top{padding-top:104px}.hd{gap:12px}.hd .r{gap:12px}.hd .r>.s{gap:12px}.hero{padding-left:20px;padding-right:20px}
+.gd,.fq,.fq>*,.gd>*{min-width:0}.gd:not(.g2,.g3,.g4,.g32){grid-template-columns:minmax(0,1fr)}
+/* the swipe row */
+:is(.g2,.g3,.g4,.g32),.tr:has(>.o+.o),.f.stw,.f.gl{display:flex;flex-direction:row;align-items:stretch;gap:10px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:6px 20px 12px;scroll-padding:0 20px}
+:is(.g2,.g3,.g4,.g32,.tr,.stw,.gl,.fw ol,.pr ol)::-webkit-scrollbar{display:none}
+:is(.g2,.g3,.g4,.g32)>*,.tr:has(>.o+.o)>.o,.f.stw>.c{flex:0 0 min(79vw,320px);scroll-snap-align:start;min-width:0}
+:is(.sv,.bl,.rc,.tm,.tr .o):active{translate:0 -3px;box-shadow:0 8px 14px -8px rgba(74,51,41,.3)}
+.sv .im,.bl .im,.g4 .bl .im{height:168px}.sv .p{padding:16px 18px}.sv .b{padding:14px 18px 18px;font-size:15px}.bl .p,.g4 .bl .p{padding:18px;gap:10px}.bl .p p{font-size:15px}
+.sv h3,.bl h3,.g4 .sv h3,.g4 .bl h3,.tr h3,.wy h3,.wy.three h3,.fw h3,.pr h3{font-size:20px}
+.rc{align-self:stretch}.rc .c{flex:1;padding:22px 20px;gap:18px;justify-content:space-between}.rc p.t{margin-top:0;font-size:15px}
+.tm .im{height:250px}.tm .p{padding:18px;gap:14px}
+.tr:has(>.o+.o) .o{gap:0;background:#fff;min-height:0}.tr .im,.tr .im:has(img[src*="n-tmj-joint"]){height:178px}.tr .c{padding:18px 18px 20px;gap:10px;justify-content:flex-start}.tr .c p{font-size:15px}
+/* story and gallery */
+.f.stw,.f.gl{background:none;border-radius:0;width:auto;max-width:none;align-self:stretch}.f.stw>.c{border:3px solid var(--fr);border-radius:20px;padding:18px;gap:12px;flex-direction:column;flex-wrap:nowrap}.stw .c>div:nth-child(2){flex:1 1 auto;gap:10px}.stw .im{height:140px;order:-1}.stw p{font-size:15px}
+.gl .tw{display:contents}.f.gl .im,.f.gl .tw .im{flex:0 0 min(79vw,320px);height:220px;scroll-snap-align:start}
+.f.gl>.im:only-child{flex:1 0 100%}.js .stw .c{opacity:1}.nb2>div:last-child{grid-template-columns:1fr 1fr}.nb2 .num{font-size:32px}
+/* steps: the line runs sideways as you swipe */
+.fw ol,.pr ol.c{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:20px 18px;scroll-padding:0 18px}
+.fw li,.pr li{flex:0 0 min(70vw,285px);display:flex;flex-direction:column;gap:0;scroll-snap-align:start}
+.fw .br,.pr .br{flex-direction:row;align-items:center}.fw .br u{width:auto;height:1px;min-height:0}.fw .br>svg{margin:0 6px 0 -13px;transform:none}.pr .br u{flex:1;width:auto;height:2px;min-height:0}
+.js .fw .br u:after,.js .pr .br u:after{transform:scaleX(0);transform-origin:0 0}.js .fw li.on .br u:after,.js .pr li.on .br u:after{transform:none}
+.fw .dd,.pr .dd{flex:1;flex-direction:column;justify-content:flex-start;gap:12px;padding:14px 18px 0 0}.fw li:last-child .dd,.pr li:last-child .dd{padding:14px 0 0}.fw .im,.pr .im{order:-1;width:100%;height:140px}.fw .dd p,.pr .dd p{font-size:15px}
+/* small icon cards: icon beside the words */
+.wy .c{flex-direction:row;padding:16px;gap:14px}.wy .c p{font-size:15px;line-height:1.38}.wy .c>div:last-child{gap:5px;flex:1}.wy .im{height:160px;min-height:0}
+/* five or more: two rows that swipe together */
+.f.wy:has(>:nth-child(5)){display:grid;grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:min(79vw,320px);gap:8px;background:none;border-radius:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -20px;padding:4px 20px 12px;scroll-padding:0 20px}.wy::-webkit-scrollbar{display:none}
+.f.wy:has(>:nth-child(5))>*{scroll-snap-align:start;height:auto}.f.wy:has(>:nth-child(5))>.c{border:3px solid var(--fr);border-radius:20px}.f.wy:has(>:nth-child(5))>.im{min-height:140px}
+/* long cards: first paragraph, the rest on tap */
+.more{display:grid;grid-template-rows:0fr;visibility:hidden;margin-top:-10px;transition:grid-template-rows .7s var(--sp),margin-top .7s var(--sp),visibility 0s .7s}.more>div{display:flex;flex-direction:column;gap:10px;overflow:hidden;min-height:0}
+.open .more{grid-template-rows:1fr;visibility:visible;margin-top:0;transition:grid-template-rows .7s var(--sp),margin-top .7s var(--sp)}
+.moreb{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin:-6px 0 -8px;color:var(--ac);font-size:15px}.moreb svg{width:15px;height:15px;transition:transform .7s var(--sp)}.open .moreb svg{transform:rotate(45deg)}
+/* big cards */
+.rf .im,.bf .im{height:180px}.rf .c{gap:18px;padding:20px}.rf .c>div:first-child{gap:14px}.bf .p{padding:20px;gap:12px}
+.iw .c,.ir{padding:20px 18px}.nb2 .c{padding:18px;gap:12px}
+/* visit, closing panel, footer */
+.v4 .c{flex-direction:row;justify-content:flex-start;gap:14px;padding:14px 16px;font-size:15px}.v4,.ct .v4{grid-template-columns:minmax(0,1fr)}.v4 .c>p:first-child{flex:0 0 74px}.v4 .lk svg{display:none}.v4 a[href^=mailto]{font-size:14.5px;letter-spacing:-.02em}.v4 .c>:last-child{flex:1;min-width:0}.vs .im{height:200px}
+.cta .bx{height:auto;min-height:380px;padding:34px 0}.cta .n{padding:0 22px}footer{margin-top:14px}footer .c{padding:24px 20px;gap:26px}footer .ab img{margin-bottom:4px}footer .ab{gap:14px}.fc{gap:24px 20px}
+/* pinned line: same effect, less scrolling */
+.pin{padding-bottom:10px}.pin .st{height:62vh;height:62svh;top:19vh;top:19svh}.pin .rw{height:23vh;height:23svh}.pin .rw:last-child{height:4svh}.gc{min-height:124px;padding:18px;gap:16px}
+/* dots */
+.dots{display:flex;justify-content:center;gap:6px;height:6px;margin-top:-12px}.dots i{width:6px;height:6px;border-radius:9px;background:var(--fr2);transition:width .45s var(--sp),background-color .35s}.dots i.on{width:22px;background:var(--ac)}
+.f>.dots{margin:2px 0 11px}.f>.dots i{background:#cdbfae}.f>.dots i.on{background:var(--ac)}.sec>div>.dots{margin-top:2px;margin-bottom:12px}.sec>.gd>.dots{margin:-2px 0 0}
+}
