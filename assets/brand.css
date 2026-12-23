@@ -222,6 +222,17 @@ nav .framer-tbzm9c-container, nav .framer-tbzm9c-container > .framer-LQZpV { wid
 #hero .framer-1hmwb0w { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; -webkit-mask: none !important; mask: none !important; background: linear-gradient(90deg, rgba(38,28,23,.88) 0%, rgba(38,28,23,.8) 40%, rgba(38,28,23,.42) 60%, rgba(38,28,23,0) 78%), linear-gradient(180deg, rgba(38,28,23,.6) 0, rgba(38,28,23,0) 150px) !important; }
 #hero .framer-1m7jwgh { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; -webkit-mask: none !important; mask: none !important; height: 230px !important; background: linear-gradient(180deg, rgba(38,28,23,0), rgba(38,28,23,.66)) !important; }
 .es-nb { white-space: nowrap; }
+/* tabs: the 6-page version keeps the extra topics inside its pages */
+.es-sec .es-tabs { margin-top: 56px; } .es-tablist { display: flex; gap: 34px; border-bottom: 1px solid #ded2c6; }
+.es-tablist button { position: relative; background: none; border: 0; padding: 0 0 15px; font: 400 17px/1.4 Prata, Georgia, serif; color: #776d64; cursor: pointer; text-align: left; transition: color .3s; }
+.es-tablist button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #865543; transform: scaleX(0); transform-origin: 100% 50%; transition: transform .3s cubic-bezier(.4,0,.2,1); }
+.es-tablist button:hover, .es-tablist button[aria-selected="true"] { color: #865543; } .es-tablist button[aria-selected="true"]::after { transform: none; transform-origin: 0 50%; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.es-tablist button:focus-visible { outline: 2px solid #865543; outline-offset: 4px; }
+.es-tabp { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.4,0,.2,1); } .es-tabp > div { min-width: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .2s, visibility 0s .4s; }
+.es-tabp.is-open { grid-template-rows: 1fr; transition: grid-template-rows .65s cubic-bezier(.22,1,.36,1); } .es-tabp.is-open > div { visibility: visible; opacity: 1; transition: opacity .5s .15s; }
+.es-tabp-in { padding: 40px 0 6px; } .es-tabp-in .es-mid { margin-inline: 0; text-align: left; align-items: flex-start; } .es-sec .es-tabp-in > .es-head + * { margin-top: 32px; } .es-sec .es-tabp-in .es-halves.es-lab { margin-top: 36px; }
+.es-tabs + .es-foot .es-btn { flex: none; } .es-tabs + .es-foot p { max-width: 820px; } .es-cream .es-dot { box-shadow: 0 0 0 5px #f8f4ee; }
+.es-late { order: 98; }
 /* 23 Dec: her three newer pages */
 .es-sub { font: 400 19px/1.45 Prata, Georgia, serif; color: #865543; } .es-hero .es-sub { font-size: 22px; }
 .es-small-line { font-size: 15px; color: #865543; }
@@ -272,6 +283,9 @@ nav .framer-tbzm9c-container, nav .framer-tbzm9c-container > .framer-LQZpV { wid
   .es-bio-in { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: 36px; } .es-quote { font-size: 19px; }
   .es-footer { padding: 48px 0 96px; } .es-footer-m { grid-template-columns: 1fr 1fr; gap: 32px 20px; } .es-footer-b, .es-footer-m > :last-child { grid-column: 1 / -1; }
   .es-hdots { right: auto; left: 16px; bottom: 22px; }
+  .es-tabs + .es-foot { gap: 20px; } .es-tabs + .es-foot .es-btn { margin-top: 18px; }
+  .es-sec .es-tabs { margin-top: 36px; } .es-tablist { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; border-bottom: 0; } .es-tablist button { padding: 13px 0; font-size: 16px; border-bottom: 1px solid #ded2c6; } .es-t3 > :last-child, .es-t5 > :last-child { grid-column: 1 / -1; }
+  .es-tabp-in { padding-top: 30px; } .es-sec .es-tabp-in > .es-head + * { margin-top: 24px; }
   .es-cta-band .es-btns { justify-content: center; } .es-faq-groups { padding-top: 16px; }
   .es-hero .es-sub { font-size: 20px; } .es-opt, .es-opt.es-flip, .es-ask-split { grid-template-columns: minmax(0, 1fr); gap: 22px; } .es-opt { padding: 32px 0; } .es-opt.es-flip > .es-pic { order: 0; } .es-h3b { font-size: 22px; } .es-sec .es-why-h { margin: 44px 0 20px; } .es-line-q { font-size: 20px; margin-top: 34px !important; } .es-halves.es-lab { gap: 32px; }
 }

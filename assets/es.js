@@ -61,6 +61,12 @@
     q.classList.toggle('is-open', open); b.setAttribute('aria-expanded', open);
   }));
 
+  // tabs (6-page version)
+  $$('[data-es-tabs]').forEach(t => {
+    const bs = $$('[role=tab]', t), go = (k, focus) => bs.forEach((b, i) => { const on = i === k; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).classList.toggle('is-open', on); if (on && focus) b.focus(); });
+    bs.forEach((b, k) => { b.addEventListener('click', () => go(k)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go((k + d + bs.length) % bs.length, true); } }); });
+  });
+
   // doctor profiles
   const docs = $$('[data-doc]');
   docs.forEach(d => d.addEventListener('click', () => {

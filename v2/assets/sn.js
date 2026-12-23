@@ -101,14 +101,15 @@
           const need = Math.min(thr, (innerHeight / Math.max(1, r.height)) * 0.99);
           const inView = e.isIntersecting && e.intersectionRatio >= need - 0.001;
           if (inView && !shown) { shown = true; play(el, enter, { opacity: 1 }, t); if (once) io.disconnect(); }
-          else if (!e.isIntersecting && shown && !once) { shown = false; const ex = exit || enter; play(el, { opacity: 1 }, ex, ex.transition || t); }
+          else if (!e.isIntersecting && shown && !once && e.boundingClientRect.top > 0) { /* replays when scrolled back above it (as live) */ shown = false; const ex = exit || enter; play(el, { opacity: 1 }, ex, ex.transition || t); }
         }), { threshold: [0, 0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] });
         // an element that starts offset inside a box that clips (stat labels under the numbers) never intersects on its own:
         // watch the nearest small clipping box instead, which is where it becomes visible
         let tgt = el;
         for (let a = el.parentElement, i = 0; a && i < 3; a = a.parentElement, i++) {
           const s = getComputedStyle(a);
-          if (s.overflowY === 'visible') continue;
+          if (s.overflowY === 'visible' || s.display === 'contents') continue;
+          if (a.getBoundingClientRect().height < 2) continue;   // zero-height wrappers (Healcure's page shell) clip nothing visible
           const c = a.getBoundingClientRect(), r = el.getBoundingClientRect();
           if (c.height < innerHeight && (r.top >= c.bottom - 1 || r.bottom <= c.top + 1)) tgt = a;
           break;
@@ -117,6 +118,23 @@
       });
     });
   }
+  // elements a shared component fades in (Healcure's footer) are not in the page modules' data: any block the server
+  // left at opacity 0 with an offset gets the same fade-up when it scrolls into view
+  function revealsFallback() {
+    $$('[style*="opacity:0"][style*="transform"], [style*="opacity: 0"][style*="transform"]').forEach(el => {
+      if (el.dataset.snRev || el.closest('[data-framer-component-type="RichTextContainer"]') || parseFloat(el.style.opacity) > 0.05) return;
+      if (!/translate|scale/.test(el.style.transform) || el.closest('[aria-hidden="true"]')) return;
+      el.dataset.snRev = 1;
+      const io = new IntersectionObserver(es => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+        const from = { opacity: 0, transform: el.style.transform };
+        if (reduce) { el.style.opacity = 1; el.style.transform = 'none'; return; }
+        const an = el.animate([from, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' });
+        an.onfinish = () => { el.style.opacity = 1; el.style.transform = 'none'; an.cancel(); };
+      }, { threshold: 0.05 });
+      io.observe(el);
+    });
+  }
+
 
   /* ---------------------------------------------- scroll-linked transforms */
   const docTop = e => { let y = 0; while (e) { y += e.offsetTop; e = e.offsetParent; } return y; };
@@ -220,7 +238,7 @@
     const st = ST();
     const hov = st.hover || {};
     $$('[class*="framer-v-"]', scope).concat(scope.matches && scope.matches('[class*="framer-v-"]') ? [scope] : []).forEach(el => {
-      if (el._snH) return;
+      if (el._snH || el.closest('.framer-mAPkR')) return;   // FAQ items: faq() owns them (a hover snapshot would undo an open item)
       const t = typeKey(el); const rec = t && hov[t]; if (!rec) return;
       el._snH = 1;
       el.addEventListener('mouseenter', () => { if (el._snHover) return; el._snHover = 1; el._snRest = el.outerHTML; morph(el, rec.hover, true); el._snH = 1; });
@@ -238,6 +256,10 @@
     const taps = st.tap || [];
     taps.forEach(tp => tp._k = tp.trigger.k + ':' + tp.trigger.i);
     document.addEventListener('click', ev => {
+      // a real link always goes where it points: the recorder also logged some link wrappers (the phone menu's items)
+      // as taps, and replaying those cancelled the page change (27 Nov: "I can't click the other headers on mobile")
+      const link = ev.target.closest && ev.target.closest('a[href]');
+      if (link) { const hr = link.getAttribute('href') || ''; if (hr && !hr.startsWith('#') && !hr.startsWith('javascript')) return; }
       const st2 = ST(); const list = st2.tap || []; if (!list.length) return;
       for (let tp of list) {
         const t = find(tp.trigger); if (!t || !t.contains(ev.target)) continue;
@@ -269,7 +291,7 @@
     // nav look by scroll
     const navs = st.scroll || [];
     if (navs.length) {
-      const on = () => navs.forEach(n => { const e = find(n.a); if (!e) return; const want = scrollY > 50 ? 'scrolled' : 'top'; if (e._snScroll !== want && !e._snState) { e._snScroll = want; morph(e, n[want]); } });
+      const on = () => navs.forEach(n => { const e = find(n.a); if (!e) return; const want = scrollY > (n.at || 50) ? 'scrolled' : 'top'; if (e._snScroll !== want && !e._snState) { e._snScroll = want; morph(e, n[want]); } });
       addEventListener('scroll', on, { passive: true }); on();
     }
   }
@@ -414,26 +436,24 @@
   }
 
   function textFx() {
-    const chars = $$('span[style*="inline-block"][style*="filter"]').filter(s => /blur/.test(s.style.filter) && parseFloat(s.style.opacity) < 0.05);
+    // Healcure: the hero heading appears word by word (blur 7px, y 10), its subheading letter by letter (y 7, no blur)
+    const toks = $$('span[style*="inline-block"]').filter(s => parseFloat(s.style.opacity) < 0.05 && s.closest('[data-framer-component-type="RichTextContainer"]'));
     const groups = new Map();
-    chars.forEach(s => { const c = s.closest('[data-framer-component-type="RichTextContainer"]') || s.parentElement; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(s); });
+    toks.forEach(s => { const c = s.closest('[data-framer-component-type="RichTextContainer"]'); if (!groups.has(c)) groups.set(c, []); groups.get(c).push(s); });
     let mountIdx = 0;
-    const ease = 'cubic-bezier(.65,0,.35,1)';
     groups.forEach((spans, box) => {
-      const y = parseFloat((spans[0].style.transform.match(/translateY\(([-\d.]+)px\)/) || [0, 24])[1]);
-      const mount = y >= 40;
-      const dur = mount ? 880 : 720;
-      const start = mount ? 150 + 100 * (mountIdx++) : 0;
-      const run = () => {
-        const lines = []; let lastTop = null;
-        spans.forEach(s => { const t = Math.round(s.getBoundingClientRect().top); if (lastTop === null || Math.abs(t - lastTop) > 4) { lines.push([]); lastTop = t; } lines[lines.length - 1].push(s); });
-        lines.forEach((line, i) => line.forEach(s => {
-          if (reduce) { s.style.opacity = 1; s.style.filter = 'none'; s.style.transform = 'none'; return; }
-          const a = s.animate([{ opacity: 0.001, filter: 'blur(8px)', transform: `translateY(${y}px)` }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }],
-            { duration: dur, easing: ease, delay: start + i * 50, fill: 'both' });
-          a.onfinish = () => { s.style.opacity = 1; s.style.filter = 'none'; s.style.transform = 'none'; a.cancel(); };
-        }));
-      };
+      const y = parseFloat((spans[0].style.transform.match(/translateY\(([-\d.]+)px\)/) || [0, 10])[1]);
+      const blur = (spans[0].style.filter.match(/blur\(([\d.]+)px\)/) || [0, 0])[1];
+      const chars = spans.length > 1 && spans.every(s => s.textContent.length <= 1);
+      const mount = box.getBoundingClientRect().top < innerHeight;
+      const start = mount ? 200 + 250 * (mountIdx++) : 0;
+      const run = () => spans.forEach((s, i) => {
+        if (reduce) { s.style.opacity = 1; s.style.filter = 'none'; s.style.transform = 'none'; return; }
+        const from = { opacity: 0.001, transform: `translateY(${y}px)` }; if (+blur) from.filter = `blur(${blur}px)`;
+        const to = { opacity: 1, transform: 'none' }; if (+blur) to.filter = 'blur(0px)';
+        const a = s.animate([from, to], { duration: chars ? 500 : 800, easing: 'cubic-bezier(.22,1,.36,1)', delay: start + i * (chars ? 8 : 70), fill: 'both' });
+        a.onfinish = () => { s.style.opacity = 1; s.style.filter = 'none'; s.style.transform = 'none'; a.cancel(); };
+      });
       if (mount) { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(run); }
       else { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: 0.1 }); io.observe(box); }
     });
@@ -481,11 +501,28 @@
 
   /* ------------------------------------------------------------------ tickers */
   function tickers() {
-    $$('section[style*="mask-image"] > ul, section[style*="overflow:hidden"] > ul').forEach(ul => {
+    $$('section[style*="mask-image"] > ul, section[style*="overflow:hidden"] > ul, ul[role="group"]:has(> li.ticker-item)').forEach(ul => {
+      if (ul._snTick) return; ul._snTick = 1;
       const sec = ul.parentElement; if (sec.closest('.framer-slideshow')) return;
       const cfg = (D.tickers || []).find(t => ul.closest('.' + t.container)) || { speed: 50, hover: null };
       sec.style.opacity = 1;
       const items = [...ul.children];
+      // About's clinic photos: two columns that drift vertically, the first up and the 'Secondary' one down, as on the
+      // live template (~35px/s). Three copies of the photos, no more, so the column keeps its height.
+      if (getComputedStyle(ul).flexDirection.startsWith('column')) {
+        const gapY = parseFloat(getComputedStyle(ul).rowGap || getComputedStyle(ul).gap) || 0;
+        for (let k = 0; k < 2; k++) items.forEach(li => { const c = li.cloneNode(true); c.setAttribute('aria-hidden', 'true'); ul.appendChild(c); });
+        const down = !!ul.closest('[data-framer-name^="Secondary"]');
+        let setH = 0; const measure = () => { setH = items.reduce((t, li) => t + li.getBoundingClientRect().height, 0) + gapY * items.length; };
+        measure(); addEventListener('resize', measure); if (document.fonts) document.fonts.ready.then(measure);
+        let y = down ? -setH : 0, last = 0, inView = true;
+        new IntersectionObserver(es => inView = es[0].isIntersecting).observe(sec);
+        const stepV = t => { const dt = last ? Math.min(0.1, (t - last) / 1000) : 0; last = t;
+          if (inView && !reduce && setH) { y += (down ? 1 : -1) * 35 * dt; if (y <= -setH) y += setH; if (y > 0) y -= setH; ul.style.transform = `translateY(${y}px)`; }
+          requestAnimationFrame(stepV); };
+        requestAnimationFrame(stepV);
+        return;
+      }
       const gap = parseFloat(getComputedStyle(ul).columnGap || getComputedStyle(ul).gap) || 0;
       let setW = 0;
       const fill = () => { setW = items.reduce((s, li) => s + li.getBoundingClientRect().width, 0) + gap * items.length;
@@ -578,7 +615,7 @@
       time: ['Any time', 'Morning (9am–1pm)', 'Afternoon (2pm–5pm)'],
     };
     // v2 (Elqoriva) field names: full_name, email, phone, service, preferred_date, subject, message; the hidden honeypots reuse some names
-    const LABEL = { full_name: 'Name', name: 'Name', phone: 'Phone', email: 'Email', service: 'Treatment', subject: 'Treatment', treatment: 'Treatment',
+    const LABEL = { Name: 'Name', full_name: 'Name', name: 'Name', 'Phone Number': 'Phone', Email: 'Email', Message: 'Message', phone: 'Phone', email: 'Email', service: 'Treatment', subject: 'Treatment', treatment: 'Treatment',
                     preferred_date: 'Preferred date', day: 'Preferred day', time: 'Preferred time', message: 'Message' };
     const nice = (k, v) => { if (k !== 'preferred_date' || !/^\d{4}-\d\d-\d\d$/.test(v)) return v;
       return new Date(v + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
@@ -773,6 +810,134 @@
     let bp = BP(); addEventListener('resize', () => { if (BP() !== bp) { bp = BP(); setTimeout(run, 100); } });
   }
 
+
+  /* ------------------------------------------------------------- v3 (Healcure) components */
+  // About reel: three clinic photos cycle like the template's video reel (5 s each, progress bars, thumbnails, pause)
+  function reel() {
+    $$('img.es-reel').map(i => i.parentElement).filter((v, i, a) => a.indexOf(v) === i).forEach(box => {
+      const slides = $$(':scope > img.es-reel', box); if (slides.length < 2) return;
+      const btn = box.querySelector('button[aria-label]'); const thumbs = btn ? [...btn.nextElementSibling.children] : [];
+      const bars = [...(box.lastElementChild ? box.lastElementChild.children : [])].map(b => b.firstElementChild).filter(Boolean);
+      const DUR = 5000; let cur = 0, t0 = performance.now(), paused = false, pausedAt = 0;
+      const show = i => { cur = i; t0 = performance.now(); slides.forEach((s, k) => { s.style.opacity = k === i ? 1 : 0; });
+        thumbs.forEach((t, k) => t.style.border = k === i ? '2px solid #fff' : 'none'); bars.forEach((b, k) => { b.style.transition = 'none'; b.style.width = k < i ? '100%' : '0%'; }); };
+      thumbs.forEach((t, k) => t.addEventListener('click', () => show(k)));
+      if (btn) { const play = btn.innerHTML; btn.addEventListener('click', () => { paused = !paused;
+        if (paused) { pausedAt = performance.now(); btn.setAttribute('aria-label', 'Play'); btn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>'; }
+        else { t0 += performance.now() - pausedAt; btn.setAttribute('aria-label', 'Pause'); btn.innerHTML = play; } }); }
+      show(0);
+      const tick = t => { if (!paused) { const p = Math.min(1, (t - t0) / DUR); if (bars[cur]) bars[cur].style.width = (p * 100) + '%';
+          if (p >= 1 && !reduce) show((cur + 1) % slides.length); }
+        requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+  }
+
+  // Treatment pages: "On this page" lists the article's numbered sections (the template builds it at runtime) and marks the
+  // one being read; the share buttons share this page
+  function toc() {
+    const frame = document.querySelector('[data-framer-name="Blog Content Frame"]'); if (!frame) return;
+    const host = frame.querySelector('div > div') || frame;
+    const heads = $$('[data-framer-name="content"] h3, [data-framer-name="content 1"] h3').filter(vis);
+    if (!heads.length) return;
+    host.innerHTML = '<ol class="es-toc">' + heads.map(h => '<li><a href="#' + h.id + '">' + h.textContent.trim() + '</a></li>').join('') + '</ol>';
+    const links = $$('a', host);
+    links.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); scrollTo({ top: heads[i].getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }));
+    const mark = () => { let k = 0; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < innerHeight * 0.35) k = i; }); links.forEach((a, i) => a.classList.toggle('is-on', i === k)); };
+    addEventListener('scroll', mark, { passive: true }); mark();
+    const u = encodeURIComponent(location.href), t = encodeURIComponent(document.title);
+    $$('[data-framer-name="Social Media Icons"] a').forEach(a => {
+      const h = a.getAttribute('href') || '';
+      if (h.startsWith('mailto:')) a.href = 'mailto:?subject=' + t + '&body=' + u;
+      else if (h.includes('twitter.com')) a.href = 'https://twitter.com/intent/tweet?text=' + t + '&url=' + u;
+      else if (h.includes('whatsapp')) a.href = 'https://api.whatsapp.com/send?text=' + t + '%20' + u;
+      else if (h.includes('facebook')) a.href = 'https://www.facebook.com/sharer/sharer.php?u=' + u;
+      else if (h.includes('linkedin')) a.href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + u;
+    });
+  }
+
+  // Our Expertise: "Show more treatments" reveals the three extra treatment cards, then goes away
+  function showMore() {
+    const more = $$('[data-es-more]'); if (!more.length) return;
+    const btn = $$('a, button, [data-framer-name]').find(e => e.textContent.trim() === 'Show more treatments' && vis(e) && e.getBoundingClientRect().height < 80);
+    if (!btn) return;
+    const target = btn.closest('[class*="-container"]') || btn;
+    target.addEventListener('click', e => { e.preventDefault();
+      more.forEach((m, i) => { m.removeAttribute('data-es-more'); m.style.display = '';
+        if (!reduce) m.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: i * 90, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' }); });
+      target.style.display = 'none'; }, { once: true });
+  }
+
+
+  // Phones and tablets: the template only stacks its service cards on desktop. Asked for the scroll effects on mobile too
+  // (26 Nov): the six service cards stack as you scroll (the facility photos sit in two separate rows, so they keep their fade-up). A card taller than the screen sticks
+  // only once its bottom is in view, so nothing on it is hidden; each sits a little above the next so an edge shows.
+  function stackMobile() {
+    const groups = [
+      $$('[data-framer-name^="Service Card "]'),
+    ].map(g => g.filter(e => !g.some(o => o !== e && o.contains(e))));   // the outer box of each card only
+    const run = () => groups.forEach(all => {
+      const cards = all.filter(vis);
+      if (innerWidth >= 1200 || cards.length < 2) { cards.forEach(c => { if (c._snStk) { c.style.position = ''; c.style.top = ''; c.style.zIndex = ''; c.style.boxShadow = ''; c._snStk = 0; } }); return; }
+      const base = 76;
+      const t = cards.map((c, i) => Math.min(base + i * 10, innerHeight - c.offsetHeight - 16));
+      for (let i = t.length - 2; i >= 0; i--) t[i] = Math.min(t[i], t[i + 1] - 8);
+      cards.forEach((c, i) => { c._snStk = 1; c.style.position = 'sticky'; c.style.top = t[i] + 'px'; c.style.zIndex = i + 1;
+        c.style.boxShadow = '0 -14px 40px -18px rgba(74, 51, 41, .28)'; });
+    });
+    run(); addEventListener('resize', run); if (document.fonts) document.fonts.ready.then(run); setTimeout(run, 1200);
+  }
+
+
+  // FAQ (Healcure): each question opens and closes on its own, as on the live template, and several can be open.
+  // The recorder saw the whole list change on each press, so replaying it closed the others: here each item swaps only
+  // itself between its closed look and its own open look (taken from that recording), and its height eases open.
+  function faq() {
+    const ITEM = '.framer-mAPkR';
+    const allStates = D.states || {};
+    const openHtml = new Map();   // breakpoint -> [open html per item index]
+    Object.entries(allStates).forEach(([bp, st]) => {
+      const list = st.tap || []; const arr = [];
+      st.tap = list.filter(tp => {
+        const own = (tp.first || []).find(c => /data-framer-name="FAQ"/.test(c.html.slice(0, 300)) && /framer-mAPkR/.test(c.html));
+        if (!own) return true;
+        const t = document.createElement('template'); t.innerHTML = own.html;
+        const items = [...t.content.querySelectorAll(ITEM)];
+        const opened = items.find(x => /Open/.test(x.getAttribute('data-framer-name') || ''));
+        if (opened) arr[items.indexOf(opened)] = opened.outerHTML;
+        return false;   // handled here
+      });
+      openHtml.set(bp, arr);
+      // a hover recorded on a question redraws the whole list (closing the others): drop those
+      st.hover_inst = (st.hover_inst || []).filter(hi => !(hi.changes || []).some(c => /framer-mAPkR/.test(c.hover || c.rest || '')));
+    });
+    $$(ITEM).forEach(el => {
+      if (el._snFaq) return; el._snFaq = 1;
+      el.style.cursor = 'pointer';
+      if (el.parentElement && /-container/.test(el.parentElement.className)) el.parentElement.style.height = 'auto';   // the box grows with its question
+      el.addEventListener('click', ev => {
+        ev.preventDefault(); ev.stopPropagation();
+        const item = ev.currentTarget;
+        const sib = $$(ITEM, item.parentElement.closest('[data-framer-name="FAQ"]') || document).filter(vis);
+        const i = sib.indexOf(item); const arr = openHtml.get(BP()) || [];
+        const box = item.parentElement; const h0 = box.getBoundingClientRect().height;
+        if (!item._snClosed) item._snClosed = item.outerHTML;
+        const isOpen = item._snOpen;
+        if (!isOpen && !arr[i]) return;
+        morph(item, isOpen ? item._snClosed : arr[i]);
+        item._snOpen = !isOpen;
+        const h1 = box.getBoundingClientRect().height;
+        if (!reduce && Math.abs(h1 - h0) > 2) {
+          box.style.overflow = 'hidden';
+          const a = box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' });
+          a.onfinish = () => { box.style.overflow = ''; box.style.height = 'auto'; };
+          const ans = [...item.querySelectorAll('p')].slice(1);
+          if (!isOpen) ans.forEach(p => p.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'ease-out' }));
+        }
+      }, true);
+    });
+  }
+
   /* ---------------------------------------------------------------------- go */
   /* ------------------------------------------------ v2 scroll motion (added 26 Nov) */
   // The Elqoriva template only fades blocks up. Asked for more life on scroll: headings rise in word by word, figures
@@ -847,7 +1012,7 @@
   function init() {
     document.documentElement.style.setProperty('--sn-d', TRANS.dur + 'ms'); document.documentElement.style.setProperty('--sn-e', TRANS.easing);
     window.__snErr = [];
-    [appear, reveals, glyphRoom, compare, scrollTransforms, loops, () => bindStates(document.body), bindInstanceStates, portals, textFx, navHide, booking, storyStrip, tickers, slideshows, counters, video, forms, anchors, motion]
+    [faq, appear, reveals, revealsFallback, glyphRoom, compare, scrollTransforms, loops, () => bindStates(document.body), bindInstanceStates, portals, textFx, navHide, booking, storyStrip, tickers, slideshows, counters, video, forms, anchors, reel, toc, showMore, stackMobile]
       .forEach(f => { try { f(); } catch (e) { window.__snErr.push((f.name || 'step') + ': ' + e.message); console.error(e); } });
     let bp = BP(); addEventListener('resize', () => { if (BP() !== bp) { bp = BP(); $$('[class*="framer-v-"]').forEach(e => e._snH = 0); bindStates(document.body); } });
   }
