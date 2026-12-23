@@ -28,8 +28,8 @@ if(mv.length>1&&!calm){let i=0;setInterval(()=>{const a=mv[i],b=mv[i=(i+1)%mv.le
 const cnt=(el,on)=>{const to=+el.dataset.to,fr=+(el.dataset.from||0),dp=+(el.dataset.dp||0);clearInterval(el._t);const s=$('span',el);if(!on||calm){if(calm)s.textContent=to.toFixed(dp);return}const t0=performance.now();const tick=()=>{const t=Math.min(1,(performance.now()-t0)/1400),w=8,v=1-(1+w*t)*Math.exp(-w*t);s.textContent=(t>=1?to:fr+(to-fr)*v).toFixed(dp);if(t>=1)clearInterval(el._t)};tick();el._t=setInterval(tick,24)};
 see($$('[data-to]'),cnt,.5,false);
 
-/* before and after */
-$$('.ba').forEach(b=>{const h=$('.hn',b);let on=false;const set=p=>{p=Math.max(0,Math.min(100,p));b.style.setProperty('--x',p+'%');h.setAttribute('aria-valuenow',Math.round(p))};const at=e=>{const r=b.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
+/* drag to compare: digital plan and finished work */
+$$('.ba').forEach(b=>{const h=$('.hn',b);let on=false;const set=p=>{p=Math.max(0,Math.min(100,p));b.style.setProperty('--x',p+'%');h.setAttribute('aria-valuenow',Math.round(p));const X=b.clientWidth*p/100,l=$('.lb.x',b),r=$('.lb.y',b);l.classList.toggle('gone',X<l.offsetLeft+l.offsetWidth+6);r.classList.toggle('gone',X>r.offsetLeft-6)};const at=e=>{const r=b.getBoundingClientRect();set((e.clientX-r.left)/r.width*100)};
   b.addEventListener('pointerdown',e=>{on=true;b.classList.add('dr');b.setPointerCapture(e.pointerId);at(e)});b.addEventListener('pointermove',e=>on&&at(e));['pointerup','pointercancel'].forEach(n=>b.addEventListener(n,()=>{on=false;b.classList.remove('dr')}));
   h.addEventListener('keydown',e=>{const v=+h.getAttribute('aria-valuenow');const k={ArrowLeft:-5,ArrowRight:5}[e.key];if(k){e.preventDefault();set(v+k)}})});
 
