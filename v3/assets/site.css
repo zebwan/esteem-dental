@@ -103,7 +103,7 @@ main{display:flex;flex-direction:column;align-items:center;gap:34px}
 .tk li{display:flex;gap:15px;align-items:center;padding:9px 0;line-height:1.2}.tk svg{width:17px;height:17px;color:var(--ac);flex:none;stroke-width:2}
 .ir{padding:26px 28px;display:flex;justify-content:space-between;gap:40px;align-items:center}.ir>div{display:flex;flex-direction:column;gap:15px;max-width:640px}.ir p{color:var(--tx)}.ir .bt{flex:none}
 /* visit */
-.vs .im{height:380px}.vs .im iframe{width:100%;height:100%;border:0;display:block}.v4{display:grid;grid-template-columns:1.12fr 1fr .86fr 1.14fr;gap:3px}.v4 .c{padding:22px;min-height:122px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}.v4 .mut{line-height:1.3}
+.vs .im{height:380px}.vs .im iframe{width:100%;height:100%;border:0;display:block}.v4{display:grid;grid-template-columns:1.12fr 1fr .86fr 1.14fr;gap:3px}.v4 .c{padding:22px;min-height:122px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}.v4 .mut{line-height:1.3}.v4 .cl{display:grid;gap:6px;justify-items:start}
 /* faq */
 .fq{display:flex;justify-content:space-between;gap:50px;align-items:flex-start}.fq .a{display:flex;flex-direction:column;gap:15px;align-items:flex-start;max-width:400px}.fq .f{width:565px;flex:none;background:var(--fr)}
 .fs .it{background:#fff;border-radius:17px}.fs .it button{width:100%;display:flex;justify-content:space-between;gap:25px;align-items:center;text-align:left;padding:17px 20px;line-height:1.25;border-radius:17px;transition:color .6s}.fs .it svg{width:12px;height:12px;flex:none;transition:transform 1s var(--sp);stroke-width:3}
