@@ -73,4 +73,46 @@
     const open = d.getAttribute('aria-expanded') !== 'true';
     docs.forEach(o => { const on = o === d && open; o.setAttribute('aria-expanded', on); document.getElementById('doc-' + o.dataset.doc).classList.toggle('is-open', on); });
   }));
+
+  // ---- 28 Dec: header (white once the page moves; Our Focus opens on hover, tap or keyboard; phone panel)
+  const hd = document.querySelector('[data-es-header]');
+  if (hd) {
+    const wide = matchMedia('(min-width: 1100px)'), sb = hd.querySelector('.es-sub-b'), has = hd.querySelector('.es-has'), bg = hd.querySelector('.es-burger');
+    const mark = () => hd.classList.toggle('is-scrolled', scrollY > 24); addEventListener('scroll', mark, { passive: true }); mark();
+    const sub = o => sb.setAttribute('aria-expanded', o); let t = 0, by = '';
+    has.addEventListener('pointerenter', e => { if (wide.matches && e.pointerType === 'mouse') { clearTimeout(t); by = 'hover'; sub(true); } });
+    has.addEventListener('pointerleave', e => { if (wide.matches && e.pointerType === 'mouse') t = setTimeout(() => sub(false), 160); });
+    sb.addEventListener('click', e => { if (wide.matches && by === 'hover' && e.detail) { by = ''; return; } sub(sb.getAttribute('aria-expanded') !== 'true'); });
+    has.addEventListener('focusout', e => { if (wide.matches && !has.contains(e.relatedTarget)) sub(false); });
+    document.addEventListener('pointerdown', e => { if (wide.matches && !has.contains(e.target)) sub(false); });
+    const menu = o => { hd.classList.toggle('is-open', o); bg.setAttribute('aria-expanded', o); document.documentElement.style.overflow = o ? 'hidden' : ''; const l = window.lenis || window.__lenis; if (l && l.stop) o ? l.stop() : l.start(); if (!o) sub(false); };
+    bg.addEventListener('click', () => menu(!hd.classList.contains('is-open')));
+    hd.querySelector('.es-menu').addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+    document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (hd.classList.contains('is-open')) { menu(false); bg.focus(); } else if (sb.getAttribute('aria-expanded') === 'true') { sub(false); sb.focus(); } });
+    wide.addEventListener('change', () => menu(false));
+  }
+
+  // home hero: one picture at a time, the next fades in on top
+  $$('[data-es-fade]').forEach(box => {
+    const ps = [...box.children], sec = box.closest('section'); let i = 0, t = 0;
+    const dots = document.createElement('div'); dots.className = 'es-hdots';
+    const go = k => { k = (k + ps.length) % ps.length; if (k === i) return; ps.forEach((p, j) => { p.classList.remove('is-first'); p.classList.toggle('is-off', j === i); p.classList.toggle('is-on', j === k); }); i = k; paint(); };
+    const paint = () => [...dots.children].forEach((b, j) => { b.classList.toggle('is-on', j === i); b.setAttribute('aria-current', j === i); });
+    const run = () => { clearInterval(t); if (!reduce) t = setInterval(() => { if (!document.hidden) go(i + 1); }, 5600); };
+    ps.forEach((_, k) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (k + 1)); b.onclick = () => { go(k); run(); }; dots.append(b); });
+    sec.append(dots); paint(); run(); let x = null;
+    sec.addEventListener('touchstart', e => { x = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    sec.addEventListener('touchend', e => { if (!x) return; const dx = e.changedTouches[0].clientX - x[0], dy = e.changedTouches[0].clientY - x[1]; x = null; if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy) * 1.5) { go(i + (dx < 0 ? 1 : -1)); run(); } }, { passive: true });
+  });
+
+  // drag to compare; it slides once by itself so people see it moves
+  $$('[data-es-cmp]').forEach(b => {
+    const h = b.querySelector('.es-cmp-h'), l = b.querySelector('.es-cmp-l'), r = b.querySelector('.es-cmp-r'); let on = false, used = false;
+    const set = p => { p = Math.max(0, Math.min(100, p)); b.style.setProperty('--x', p + '%'); h.setAttribute('aria-valuenow', Math.round(p)); const X = b.clientWidth * p / 100; l.classList.toggle('is-gone', X < l.offsetLeft + l.offsetWidth + 6); r.classList.toggle('is-gone', X > r.offsetLeft - 6); };
+    const at = e => { const q = b.getBoundingClientRect(); set((e.clientX - q.left) / q.width * 100); };
+    b.addEventListener('pointerdown', e => { used = on = true; b.classList.add('is-drag'); b.setPointerCapture(e.pointerId); at(e); }); b.addEventListener('pointermove', e => { if (on) at(e); });
+    ['pointerup', 'pointercancel'].forEach(n => b.addEventListener(n, () => { on = false; b.classList.remove('is-drag'); }));
+    h.addEventListener('keydown', e => { const k = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (k) { e.preventDefault(); used = true; set(+h.getAttribute('aria-valuenow') + k); } });
+    if (!reduce) { const o = new IntersectionObserver(es => { if (!es[es.length - 1].isIntersecting) return; o.disconnect(); const t0 = performance.now() + 500; const f = n => { if (used) return; const t = Math.min(1, Math.max(0, (n - t0) / 2600)); set(50 + 26 * Math.sin(t * Math.PI * 2) * (1 - t * .35)); if (t < 1) requestAnimationFrame(f); else set(50); }; requestAnimationFrame(f); }, { threshold: .55 }); o.observe(b); }
+  });
 })();
