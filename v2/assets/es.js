@@ -67,6 +67,12 @@
     bs.forEach((b, k) => { b.addEventListener('click', () => go(k)); b.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go((k + d + bs.length) % bs.length, true); } }); });
   });
 
+  // read more, opens in place
+  $$('.es-xp-b').forEach(b => b.addEventListener('click', () => {
+    const x = document.getElementById(b.getAttribute('aria-controls')), on = !x.classList.contains('is-open');
+    x.classList.toggle('is-open', on); b.setAttribute('aria-expanded', on); b.firstElementChild.textContent = on ? 'Read less' : 'Read more';
+  }));
+
   // doctor profiles
   const docs = $$('[data-doc]');
   docs.forEach(d => d.addEventListener('click', () => {
